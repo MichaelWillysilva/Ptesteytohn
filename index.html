@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0812">
+<meta name="description" content="Uma mensagem especial feita de flores.">
+<title>Flores para você</title>
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#0c0812;overflow:hidden;touch-action:manipulation}
+canvas{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Flores animadas com uma mensagem especial"></canvas>
+<script>
+// ====== TROQUE A FRASE AQUI ======
+const FRASE = ["Vi essas flores hoje", "e lembrei de você."];
+// =================================
+const W = 720, H = 1280, cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let S = 1, OX = 0, OY = 0;
+function resize() {
+  const d = devicePixelRatio || 1;
+  cv.width = innerWidth * d; cv.height = innerHeight * d;
+  S = Math.min(innerWidth / W, innerHeight / H) * d;
+  OX = (cv.width - W * S) / 2; OY = (cv.height - H * S) / 2;
+}
+addEventListener('resize', resize); resize();
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => 1 - Math.pow(1 - clamp(t), 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (c1, c2, t) => `rgb(${c1.map((v, i) => Math.round(lerp(v, c2[i], t))).join(',')})`;
+
+function petal(cx, cy, ang, L, Wd, p = .8, n = 16) {
+  const l = [], r = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, w = Wd * Math.sin(Math.PI * Math.pow(t, p)) * (1 - .15 * t), x = t * L;
+    l.push([x, -w]); r.push([x, w]);
+  }
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  return l.concat(r.reverse()).map(([x, y]) => [cx + x * ca - y * sa, cy + x * sa + y * ca]);
+}
+function poly(pts, fill, stroke, lw = 2) {
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function circ(x, y, r, fill, stroke, lw = 2) {
+  ctx.beginPath(); ctx.arc(x, y, Math.max(r, 0), 0, 7); ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+function gerbera(cx, cy, R, b) {
+  [[1, 0, [214, 62, 96], [255, 140, 120]], [.78, Math.PI / 20, [240, 90, 100], [255, 170, 140]]].forEach(([sc, off, c1, c2]) => {
+    for (let i = 0; i < 20; i++) {
+      const a = 2 * Math.PI * i / 20 + off + b * .4;
+      poly(petal(cx, cy, a, R * sc * b, R * .115 * b + 1, .7), mix(c1, c2, .35 + .1 * Math.sin(i)));
+    }
+  });
+  const r = R * .27 * b;
+  circ(cx, cy, r, '#46261e');
+  for (let k = 0; k < 2; k++) {
+    const n = 14 - 4 * k, rr = r * (.9 - .4 * k);
+    for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n + k; circ(cx + rr * Math.cos(a), cy + rr * Math.sin(a), r * .1, '#ffc85a'); }
+  }
+  circ(cx, cy, r * .3, '#ffd778');
+}
+function rosa(cx, cy, R, b) {
+  for (let l = 0; l < 6; l++) {
+    const t = l / 5, rad = R * (1 - .15 * l) * b, col = mix([120, 14, 38], [225, 70, 90], t), n = l < 4 ? 5 : 4;
+    for (let i = 0; i < n; i++) {
+      const a = 2 * Math.PI * i / n + l * .9;
+      circ(cx + rad * .28 * Math.cos(a), cy + rad * .28 * Math.sin(a), rad * .62, col, mix([120, 14, 38], [60, 5, 20], .6));
+    }
+  }
+  ctx.beginPath();
+  for (let i = 0; i < 70; i++) {
+    const a = i * .34, r = R * .3 * b * (1 - i / 78);
+    i ? ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)) : ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+  }
+  ctx.strokeStyle = '#640a22'; ctx.lineWidth = 3; ctx.stroke();
+}
+function lirio(cx, cy, R, b) {
+  [[Math.PI / 2 + Math.PI / 3, R, R * .3, '#facddc'], [Math.PI / 2, R * .95, R * .28, '#ffebf0']].forEach(([off, L, Wd, col]) => {
+    for (let i = 0; i < 3; i++) {
+      const a = off + 2 * Math.PI * i / 3;
+      poly(petal(cx, cy, a, L * b, Wd * b + 1, .9), col, '#ebA0b9'.replace('A', 'a'));
+      poly(petal(cx, cy, a, L * b * .8, Wd * b * .12 + .5, 1), '#ec78a0');
+    }
+  });
+  for (let i = 0; i < 6; i++) {
+    const a = 2 * Math.PI * i / 6 + .3, x = cx + R * .55 * b * Math.cos(a), y = cy + R * .55 * b * Math.sin(a);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.strokeStyle = '#d2dcaa'; ctx.lineWidth = 3; ctx.stroke();
+    circ(x, y, R * .05 * b + 1.5, '#eb8228');
+  }
+}
+
+const BUD = { gerbera: '#e8607a', rosa: '#b3162f', lirio: '#f7d3df' };
+const F = [
+  { fn: gerbera, k: 'gerbera', x: .24, y: .50, R: 120, curv: -70, t0: .6, b: 0, target: 0 },
+  { fn: lirio, k: 'lirio', x: .76, y: .53, R: 135, curv: 80, t0: 1.1, b: 0, target: 0 },
+  { fn: rosa, k: 'rosa', x: .50, y: .40, R: 118, curv: 10, t0: 1.6, b: 0, target: 0 },
+];
+const bez = (p0, p1, p2, t) => [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]];
+const P0 = [W * .5, H * .8 + 90];
+
+function leaf(x, y, ang, L, g) {
+  poly(petal(x, y, ang, L * g, L * .28 * g, .8), '#26784e');
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang) * L * g * .85, y + Math.sin(ang) * L * g * .85);
+  ctx.strokeStyle = '#5aaf78'; ctx.lineWidth = 2; ctx.stroke();
+}
+
+const parts = Array.from({ length: 55 }, () => ({ x: Math.random(), y: Math.random(), s: .02 + Math.random() * .06, r: 1.5 + Math.random() * 3, ph: Math.random() * 6.28, c: ['255,190,200', '255,220,170', '255,160,190'][Math.floor(Math.random() * 3)] }));
+const burst = [];
+let pointer = null;
+
+cv.addEventListener('pointerdown', e => {
+  const x = (e.offsetX * (devicePixelRatio || 1) - OX) / S, y = (e.offsetY * (devicePixelRatio || 1) - OY) / S;
+  pointer = [x, y];
+  for (const f of F) {
+    const cx = W * f.x, cy = H * f.y;
+    if (f.target === 0 && T > f.t0 + 2 && Math.hypot(x - cx, y - cy) < f.R + 40) {
+      f.target = 1;
+      for (let i = 0; i < 26; i++) {
+        const a = Math.random() * 6.28, v = 60 + Math.random() * 160;
+        burst.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 1, r: 2 + Math.random() * 4, c: f.k === 'lirio' ? '255,225,235' : f.k === 'rosa' ? '255,110,130' : '255,170,120' });
+      }
+    }
+  }
+});
+
+let T = 0, last = performance.now(), allT = null, hintDone = false;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+  g.addColorStop(0, '#0c0812'); g.addColorStop(1, '#2a1424');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(S, 0, 0, S, OX, OY);
+
+  // stems
+  for (const f of F) {
+    const gr = ease((T - f.t0) / 3);
+    f.b += (f.target - f.b) * Math.min(1, dt * 2.2);
+    if (gr <= 0) continue;
+    const p2 = [W * f.x, H * f.y], p1 = [lerp(P0[0], p2[0], .5) + f.curv, lerp(P0[1], p2[1], .55)];
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) { const [x, y] = bez(P0, p1, p2, gr * i / 40); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.strokeStyle = '#308c5a'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke();
+    [[.35, 1], [.6, -1]].forEach(([u, side]) => {
+      if (gr > u) { const [x, y] = bez(P0, p1, p2, u); leaf(x, y, (-90 + 55 * side * (f.x < .5 ? 1 : -1)) * Math.PI / 180, 95, ease((gr - u) / .3)); }
+    });
+  }
+  // flowers / buds
+  ctx.shadowColor = 'rgba(255,150,180,.55)'; ctx.shadowBlur = 24;
+  for (const f of F) {
+    const gr = ease((T - f.t0) / 3), cx = W * f.x, cy = H * f.y;
+    if (gr < .98) continue;
+    const b = ease(f.b);
+    if (b > .02) f.fn(cx, cy, f.R, b);
+    if (b < .98) {
+      const pulse = 1 + .12 * Math.sin(T * 3 + f.x * 9) * (1 - b);
+      ctx.globalAlpha = 1 - b;
+      circ(cx, cy, 20 * pulse * (1 - b * .5), BUD[f.k]);
+      ctx.globalAlpha = 1;
+      if (f.target === 0) { ctx.strokeStyle = `rgba(255,220,230,${.25 + .25 * Math.sin(T * 3 + f.x * 9)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 34 + 6 * Math.sin(T * 3), 0, 7); ctx.stroke(); }
+    }
+  }
+  ctx.shadowBlur = 0;
+
+  // particles
+  for (const p of parts) {
+    const y = (((p.y - p.s * T * .9) % 1) + 1) % 1, x = p.x + .03 * Math.sin(T * .8 + p.ph);
+    const a = (.35 + .65 * (.5 + .5 * Math.sin(T * 2 + p.ph))) * clamp(T / 1.5);
+    ctx.shadowColor = `rgba(${p.c},1)`; ctx.shadowBlur = 10;
+    circ(x * W, y * H, p.r, `rgba(${p.c},${a})`);
+  }
+  ctx.shadowBlur = 0;
+  for (let i = burst.length - 1; i >= 0; i--) {
+    const p = burst[i]; p.life -= dt * .7; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 40 * dt; p.vx *= .985;
+    if (p.life <= 0) { burst.splice(i, 1); continue; }
+    circ(p.x, p.y, p.r, `rgba(${p.c},${p.life})`);
+  }
+
+  // hint / phrase
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const done = F.every(f => f.b > .93);
+  if (done && allT === null) allT = T;
+  const anyTap = F.some(f => f.target === 1);
+  if (!anyTap && T > 3.5) {
+    ctx.font = '30px ui-monospace, Menlo, Consolas, monospace';
+    ctx.fillStyle = `rgba(255,232,238,${.55 + .35 * Math.sin(T * 2.5)})`;
+    ctx.fillText('toque nas flores', W / 2, H * .9);
+  } else if (anyTap && !done) {
+    ctx.font = '26px ui-monospace, Menlo, Consolas, monospace';
+    ctx.fillStyle = 'rgba(255,232,238,.45)';
+    ctx.fillText('...', W / 2, H * .9);
+  }
+  if (done) {
+    const n = Math.floor((T - allT - .8) * 11), total = FRASE.join('').length;
+    ctx.font = '36px ui-monospace, Menlo, Consolas, monospace'; ctx.fillStyle = '#ffe8ee';
+    let shown = 0;
+    FRASE.forEach((l, i) => {
+      const take = Math.max(0, Math.min(l.length, n - shown)); shown += l.length;
+      ctx.textAlign = 'left'; const w = ctx.measureText(l).width, x = (W - w) / 2, y = H * .88 + i * 56;
+      const txt = l.slice(0, take); ctx.fillText(txt, x, y);
+      const active = (i === 0 && n < FRASE[0].length) || (i === 1 && n >= FRASE[0].length);
+      if (active && n < total + 14 && Math.floor(T * 2.2) % 2 === 0) ctx.fillRect(x + ctx.measureText(txt).width + 4, y - 32, 14, 38);
+    });
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
