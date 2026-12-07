@@ -10,13 +10,10 @@
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#0c0812;overflow:hidden;touch-action:manipulation}
 canvas{display:block;width:100%;height:100%}
-#music-player{position:fixed;z-index:2;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:min(320px,calc(100vw - 32px));aspect-ratio:16/9;border:0;border-radius:12px;overflow:hidden}
-#music-player iframe{display:block;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
 <canvas id="c" role="img" aria-label="Flores animadas com uma mensagem especial"></canvas>
-<div id="music-player" hidden></div>
 <script>
 // ====== TROQUE A FRASE AQUI ======
 const FRASE = ["Vi essas flores hoje", "e lembrei de você,", "Jéssica Apolinário.", "Com carinho, Michael Willy."];
@@ -217,17 +214,6 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-setTimeout(() => {
-  const player = document.createElement('iframe');
-  player.title = 'Música no YouTube';
-  player.allow = 'autoplay; encrypted-media; picture-in-picture';
-  player.referrerPolicy = 'strict-origin-when-cross-origin';
-  player.allowFullscreen = true;
-  player.src = 'https://www.youtube-nocookie.com/embed/0ax4v885oFs?autoplay=1&controls=1&playsinline=1&rel=0';
-  const container = document.getElementById('music-player');
-  container.appendChild(player);
-  container.hidden = false;
-}, 10000);
 </script>
 </body>
 </html>
