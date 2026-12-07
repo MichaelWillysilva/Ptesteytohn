@@ -10,13 +10,16 @@
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#0c0812;overflow:hidden;touch-action:manipulation}
 canvas{display:block;width:100%;height:100%}
+#music-player{position:fixed;z-index:2;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:min(320px,calc(100vw - 32px));aspect-ratio:16/9;border:0;border-radius:12px;overflow:hidden}
+#music-player iframe{display:block;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
 <canvas id="c" role="img" aria-label="Flores animadas com uma mensagem especial"></canvas>
+<div id="music-player" hidden></div>
 <script>
 // ====== TROQUE A FRASE AQUI ======
-const FRASE = ["Vi essas flores hoje", "e lembrei de você."];
+const FRASE = ["Vi essas flores hoje", "e lembrei de você,", "Jéssica Apolinário."];
 // =================================
 const W = 720, H = 1280, cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let S = 1, OX = 0, OY = 0;
@@ -203,16 +206,27 @@ function loop(now) {
     ctx.font = '36px ui-monospace, Menlo, Consolas, monospace'; ctx.fillStyle = '#ffe8ee';
     let shown = 0;
     FRASE.forEach((l, i) => {
-      const take = Math.max(0, Math.min(l.length, n - shown)); shown += l.length;
+      const start = shown, take = Math.max(0, Math.min(l.length, n - start)); shown += l.length;
       ctx.textAlign = 'left'; const w = ctx.measureText(l).width, x = (W - w) / 2, y = H * .88 + i * 56;
       const txt = l.slice(0, take); ctx.fillText(txt, x, y);
-      const active = (i === 0 && n < FRASE[0].length) || (i === 1 && n >= FRASE[0].length);
+      const active = n >= start && n < start + l.length;
       if (active && n < total + 14 && Math.floor(T * 2.2) % 2 === 0) ctx.fillRect(x + ctx.measureText(txt).width + 4, y - 32, 14, 38);
     });
   }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+setTimeout(() => {
+  const player = document.createElement('iframe');
+  player.title = 'Música no YouTube';
+  player.allow = 'autoplay; encrypted-media; picture-in-picture';
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
+  player.allowFullscreen = true;
+  player.src = 'https://www.youtube-nocookie.com/embed/0ax4v885oFs?autoplay=1&controls=1&playsinline=1&rel=0';
+  const container = document.getElementById('music-player');
+  container.appendChild(player);
+  container.hidden = false;
+}, 10000);
 </script>
 </body>
 </html>
