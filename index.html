@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:100%}
 <div id="music-player" hidden></div>
 <script>
 // ====== TROQUE A FRASE AQUI ======
-const FRASE = ["Vi essas flores hoje", "e lembrei de você,", "Jéssica Apolinário."];
+const FRASE = ["Vi essas flores hoje", "e lembrei de você,", "Jéssica Apolinário.", "Com carinho, Michael Willy."];
 // =================================
 const W = 720, H = 1280, cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let S = 1, OX = 0, OY = 0;
@@ -205,9 +205,10 @@ function loop(now) {
     const n = Math.floor((T - allT - .8) * 11), total = FRASE.join('').length;
     ctx.font = '36px ui-monospace, Menlo, Consolas, monospace'; ctx.fillStyle = '#ffe8ee';
     let shown = 0;
+    const yStart = H * .88 - Math.max(0, FRASE.length - 3) * 56;
     FRASE.forEach((l, i) => {
       const start = shown, take = Math.max(0, Math.min(l.length, n - start)); shown += l.length;
-      ctx.textAlign = 'left'; const w = ctx.measureText(l).width, x = (W - w) / 2, y = H * .88 + i * 56;
+      ctx.textAlign = 'left'; const w = ctx.measureText(l).width, x = (W - w) / 2, y = yStart + i * 56;
       const txt = l.slice(0, take); ctx.fillText(txt, x, y);
       const active = n >= start && n < start + l.length;
       if (active && n < total + 14 && Math.floor(T * 2.2) % 2 === 0) ctx.fillRect(x + ctx.measureText(txt).width + 4, y - 32, 14, 38);
