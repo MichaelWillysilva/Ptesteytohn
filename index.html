@@ -42,7 +42,7 @@ async function playMusic() {
     musicStatus.textContent = '';
   } catch (error) {
     if (error.name === 'NotAllowedError') {
-      musicStatus.textContent = 'Toque em “Tocar música” para ouvir.';
+      musicStatus.textContent = 'Toque na tela ou em “Tocar música” para ouvir.';
       return;
     }
     console.error('Não foi possível reproduzir a música.', error);
@@ -65,6 +65,9 @@ function resize() {
   OX = (cv.width - W * S) / 2; OY = (cv.height - H * S) / 2;
 }
 addEventListener('resize', resize); resize();
+cv.addEventListener('pointerdown', () => {
+  if (music.paused) playMusic();
+}, { once: true });
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = t => 1 - Math.pow(1 - clamp(t), 3);
